@@ -1,7 +1,7 @@
 #![allow(dead_code, reason = "each test file uses what it needs")]
 
 use laravel::Application;
-use laravel::config::Env;
+use laravel::foundation::ApplicationBuilder;
 use laravel::model::{create, model};
 use laravel::time::{Timestamp, ZonedDateTime};
 use laravisit::{LaravisitServiceProvider, Visitable};
@@ -25,29 +25,24 @@ pub struct Post {
 
 impl Visitable for Post {}
 
-/// An application on a fresh in-memory SQLite database, with Laravisit's migration and the test
-/// models' tables.
-pub fn app() -> Application {
-    configure(&[])
-}
-
-/// The same application with extra environment variables.
-pub fn configure(env: &[(&str, &str)]) -> Application {
-    let mut vars = vec![
-        ("APP_ENV", "testing"),
-        ("DB_CONNECTION", "primary"),
-        ("DATABASE_URL", "sqlite::memory:"),
-    ];
-    vars.extend_from_slice(env);
-
+/// The test application: Laravisit's provider and migration plus the test models' tables, on a
+/// fresh in-memory SQLite database for each test.
+pub fn configure() -> ApplicationBuilder {
     Application::configure()
-        .replace_env(Env::from_iter(vars))
+        .for_testing(env!("CARGO_MANIFEST_DIR"))
+        .with_envs([
+            ("DB_CONNECTION", "primary"),
+            ("DATABASE_URL", "sqlite::memory:"),
+        ])
         .with_providers(|providers| {
             providers.add(LaravisitServiceProvider);
         })
         .with_migrations(laravel::db::migrations!("tests/migrations"))
         .refresh_database()
-        .create()
+}
+
+pub fn create() -> Application {
+    configure().create()
 }
 
 pub async fn post(name: &str) -> laravel::Result<Post> {

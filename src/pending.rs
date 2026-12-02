@@ -1,6 +1,7 @@
 use std::future::{Future, IntoFuture};
 use std::pin::Pin;
 
+use futures_util::StreamExt;
 use laravel::model::{Model, create};
 use laravel::time::Timestamp;
 use serde::Serialize;
@@ -221,14 +222,17 @@ impl PendingVisit {
                 candidates = candidates.filter(Visit::data.path(key).json_contains(value.clone()));
             }
         }
-        let candidates = candidates.order_by(Visit::created_at.desc()).get().await?;
-
-        if let Some(existing) = candidates
-            .into_iter()
-            .find(|visit| has_all(&visit.data, &self.attributes))
-        {
-            return Ok(Recorded::Existing(existing));
+        // Stream the candidates, newest first, and stop at the first exact match, so a busy page
+        // doesn't load every visit of the window.
+        let mut candidates = candidates.order_by(Visit::created_at.desc()).cursor();
+        while let Some(visit) = candidates.next().await {
+            let visit = visit?;
+            if has_all(&visit.data, &self.attributes) {
+                return Ok(Recorded::Existing(visit));
+            }
         }
+        // Give the cursor's connection back before the insert needs one.
+        drop(candidates);
 
         let visit = create!(Visit {
             visitable_type: self.visitable_type.to_owned(),

@@ -1,10 +1,10 @@
-mod support;
+mod common;
 
 use laravel::Application;
 use laravel::time::ToSpan;
 use laravisit::{Period, PopularityQuery, Visitable};
 
-use crate::support::{Post, WEDNESDAY, at, post, posts};
+use crate::common::{Post, WEDNESDAY, at, post, posts};
 
 fn names(popular: &[laravisit::Popular<Post>]) -> Vec<(&str, i64)> {
     popular
@@ -18,7 +18,7 @@ async fn two_posts() -> laravel::Result<(Post, Post)> {
     Ok((first, second))
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn gets_the_total_visit_count(app: Application) -> laravel::Result<()> {
     let _ = &app;
     let post = post("Laravel").await?;
@@ -34,7 +34,7 @@ async fn gets_the_total_visit_count(app: Application) -> laravel::Result<()> {
     Ok(())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn the_total_visit_count_keeps_the_query_order(app: Application) -> laravel::Result<()> {
     let _ = &app;
     let (first, second) = two_posts().await?;
@@ -54,7 +54,7 @@ async fn the_total_visit_count_keeps_the_query_order(app: Application) -> larave
     Ok(())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn gets_records_popular_all_time(app: Application) -> laravel::Result<()> {
     for post in posts(2).await? {
         post.visit().await?;
@@ -74,7 +74,7 @@ async fn gets_records_popular_all_time(app: Application) -> laravel::Result<()> 
     Ok(())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn popular_all_time_keeps_models_without_visits(app: Application) -> laravel::Result<()> {
     let _ = &app;
     let (first, second) = two_posts().await?;
@@ -89,7 +89,7 @@ async fn popular_all_time_keeps_models_without_visits(app: Application) -> larav
     Ok(())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn gets_popular_records_between_two_dates(app: Application) -> laravel::Result<()> {
     let (first, second) = two_posts().await?;
 
@@ -109,7 +109,7 @@ async fn gets_popular_records_between_two_dates(app: Application) -> laravel::Re
     Ok(())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn gets_popular_records_today(app: Application) -> laravel::Result<()> {
     let (first, second) = two_posts().await?;
     app.travel_to(at(WEDNESDAY));
@@ -126,7 +126,7 @@ async fn gets_popular_records_today(app: Application) -> laravel::Result<()> {
     Ok(())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn gets_popular_records_of_the_last_days(app: Application) -> laravel::Result<()> {
     let post = post("Laravel").await?;
     app.travel_to(at(WEDNESDAY));
@@ -145,7 +145,7 @@ async fn gets_popular_records_of_the_last_days(app: Application) -> laravel::Res
     Ok(())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn gets_popular_records_of_this_week(app: Application) -> laravel::Result<()> {
     let (first, second) = two_posts().await?;
     app.travel_to(at(WEDNESDAY));
@@ -161,7 +161,7 @@ async fn gets_popular_records_of_this_week(app: Application) -> laravel::Result<
     Ok(())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn gets_popular_records_of_last_week(app: Application) -> laravel::Result<()> {
     let (first, second) = two_posts().await?;
 
@@ -177,7 +177,7 @@ async fn gets_popular_records_of_last_week(app: Application) -> laravel::Result<
     Ok(())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn gets_popular_records_of_this_month(app: Application) -> laravel::Result<()> {
     let (first, second) = two_posts().await?;
     app.travel_to(at(WEDNESDAY));
@@ -195,7 +195,7 @@ async fn gets_popular_records_of_this_month(app: Application) -> laravel::Result
 
 // The PHP package skips this case because of a logic error in `popularLastMonth`. The Rust
 // period computes the previous month from the first of the current one, so it holds here.
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn gets_popular_records_of_last_month(app: Application) -> laravel::Result<()> {
     let (first, second) = two_posts().await?;
 
@@ -210,7 +210,7 @@ async fn gets_popular_records_of_last_month(app: Application) -> laravel::Result
     Ok(())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn gets_popular_records_of_this_year(app: Application) -> laravel::Result<()> {
     let (first, second) = two_posts().await?;
     app.travel_to(at(WEDNESDAY));
@@ -226,7 +226,7 @@ async fn gets_popular_records_of_this_year(app: Application) -> laravel::Result<
     Ok(())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn gets_popular_records_of_last_year(app: Application) -> laravel::Result<()> {
     let (first, second) = two_posts().await?;
 
@@ -241,7 +241,7 @@ async fn gets_popular_records_of_last_year(app: Application) -> laravel::Result<
     Ok(())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn popular_queries_rank_filter_and_limit(app: Application) -> laravel::Result<()> {
     let _ = &app;
     let [quiet, busy, busiest]: [Post; 3] = posts(3).await?.try_into().unwrap();
@@ -270,7 +270,7 @@ async fn popular_queries_rank_filter_and_limit(app: Application) -> laravel::Res
     Ok(())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn a_period_without_visits_is_empty(app: Application) -> laravel::Result<()> {
     let _ = &app;
     post("Laravel").await?;

@@ -54,7 +54,7 @@ impl FromStr for Interval {
             "weekly" | "week" => Ok(Self::Weekly),
             "monthly" | "month" => Ok(Self::Monthly),
             "yearly" | "year" => Ok(Self::Yearly),
-            _ => Err(VisitError::InvalidInterval(value.to_owned())),
+            _ => Err(VisitError::UnknownInterval(value.to_owned())),
         }
     }
 }
@@ -172,7 +172,7 @@ mod tests {
         assert_eq!("year".parse::<Interval>(), Ok(Interval::Yearly));
         assert_eq!(
             "fortnightly".parse::<Interval>(),
-            Err(VisitError::InvalidInterval("fortnightly".to_owned()))
+            Err(VisitError::UnknownInterval("fortnightly".to_owned()))
         );
     }
 

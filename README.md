@@ -51,6 +51,8 @@ LARAVISIT_INTERVAL=daily
 LARAVISIT_IGNORE_CRAWLERS=true
 ```
 
+An `LARAVISIT_INTERVAL` that names no interval stops the application at boot, with an error that names the provider, so a typo shows up at deploy time rather than as wrong visit counts.
+
 You can also change them in code, after the provider has read the environment:
 
 ```rust
@@ -132,6 +134,10 @@ Awaiting the builder returns a `Recorded` value that says what happened: `Record
 
 `with_data` with an empty object makes the `.await` fail with `VisitError::EmptyData` ("The data argument cannot be empty").
 
+IP addresses, session IDs and user keys are personal data in many jurisdictions. Record only what you need, and only pass request values to `with_data` after you have checked their size and content, since the package stores them as given.
+
+A user agent that is present but empty counts as a crawler, since browsers always send one. When you don't call `with_user_agent` at all, the visit is recorded.
+
 ### Unique visits per interval
 
 A visit is stored only when no visit with the same data was stored within the interval. By default that interval is a day, so a visitor who opens a page ten times today is counted once. Pick another interval per call:
@@ -153,6 +159,8 @@ post.visit().custom_interval(a_year_ago).with_ip(ip).await?;
 
 post.visit().custom_interval("2025-01-09").with_ip(ip).await?;
 ```
+
+The check and the insert are two queries, as with the PHP package's `firstOrCreate`, so two requests from the same visitor that arrive at the same instant can both be stored. Treat the counts as page view analytics rather than an exact ledger.
 
 `custom_interval` accepts a `Timestamp`, a `ZonedDateTime`, a civil `Date`, or a string holding a date, a date and time, or an RFC 3339 timestamp. Strings without an offset are read in UTC.
 
@@ -233,6 +241,8 @@ let most_visited = Post::query().popular_all_time().first().await?;
 
 The limit applies after ranking. A `.limit()` on the model query itself would cut the list before the counts are known.
 
+`with_total_visit_count` and `popular_all_time` load every model the query matches, since models without visits are part of the result. On a large table, filter the model query first, or use a period: the period methods only load models that were visited in it.
+
 ## Differences from the PHP package
 
 - **Saving the visit.** The PHP package stored the visit in `PendingVisit::__destruct`. Rust has no async destructors, so the builder implements `IntoFuture` and you `.await` it. Forgetting the `.await` is a compiler warning.
@@ -242,6 +252,24 @@ The limit applies after ranking. A `.limit()` on the model query itself would cu
 - **The visits relation.** The Rust `#[morph]` relations need an enum of every parent model, which only your application knows. The package's `Visit` model stores `visitable_type` and `visitable_id` as plain columns instead, and `Visitable::visits()` filters on them.
 - **The presenter.** `$visit->present()->ip` and `->user` become `visit.ip()` and `visit.user::<User>()`. The user model is a type parameter instead of the `user_namespace` config value.
 - **Last month.** The PHP test for `popularLastMonth` is skipped because of a logic error. The Rust period counts back from the first of the current month and is covered by tests.
+
+## Example application
+
+[`examples/blog`](examples/blog) is a small Laravel Rust application that installs Laravisit from this repository. It registers the provider, runs the package migration next to its own, records a visit on `GET /api/posts/{post}` from the request's IP address, user agent and an optional `x-campaign` header, and lists popular posts on `GET /api/popular?period=today`. Its tests drive those routes over HTTP:
+
+```bash
+cd examples/blog
+cargo test
+```
+
+To run it as a server:
+
+```bash
+cp .env.example .env
+cargo run -- key:generate
+cargo run -- migrate
+cargo run -- serve
+```
 
 ## Testing
 

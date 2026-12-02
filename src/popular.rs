@@ -165,20 +165,30 @@ impl<M: Visitable> PopularQuery<M> {
     pub async fn get(self) -> laravel::Result<Vec<Popular<M>>> {
         let range = self.period.range(&laravel::now())?;
 
-        let mut counts = db::table(Visit::META.table)
+        let visits = || {
+            let visits =
+                db::table(Visit::META.table).filter(col("visitable_type").eq(M::META.morph));
+            match range {
+                Some((from, to)) => visits.filter(col("created_at").between(from, to)),
+                None => visits,
+            }
+        };
+
+        let counts: HashMap<i64, i64> = visits()
             .select(("visitable_id", col("*").count().alias("visit_count_total")))
-            .filter(col("visitable_type").eq(M::META.morph))
-            .group_by(["visitable_id"]);
-        if let Some((from, to)) = range {
-            counts = counts.filter(col("created_at").between(from, to));
-        }
-        let counts: HashMap<i64, i64> = counts.get::<(i64, i64)>().await?.into_iter().collect();
+            .group_by(["visitable_id"])
+            .get::<(i64, i64)>()
+            .await?
+            .into_iter()
+            .collect();
 
         let models = match range {
             None => self.query.get().await?,
             Some(_) if counts.is_empty() => Vec::new(),
+            // A subquery rather than a list of keys, so the number of visited models can't run
+            // into the database's limit on bound parameters.
             Some(_) => {
-                let visited: Vec<i64> = counts.keys().copied().collect();
+                let visited = visits().select(["visitable_id"]);
                 self.query.filter(M::META.key.is_in(visited)).get().await?
             }
         };

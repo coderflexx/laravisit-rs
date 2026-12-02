@@ -1,11 +1,11 @@
-mod support;
+mod common;
 
 use laravel::Application;
 use laravel::time::ToSpan;
 use laravisit::{Recorded, Visit, VisitError, Visitable};
 use serde_json::json;
 
-use crate::support::{Post, User, at, post, posts, user};
+use crate::common::{Post, User, at, post, posts, user};
 
 fn data(visit: &Visit) -> &serde_json::Value {
     &visit.data
@@ -17,7 +17,7 @@ async fn only_visit(post: &Post) -> laravel::Result<Visit> {
     Ok(visits.into_iter().next().unwrap())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn the_visits_query_only_holds_the_models_own_visits(
     app: Application,
 ) -> laravel::Result<()> {
@@ -41,7 +41,7 @@ async fn the_visits_query_only_holds_the_models_own_visits(
     Ok(())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn can_create_a_visit(app: Application) -> laravel::Result<()> {
     let _ = &app;
     let post = post("Laravel").await?;
@@ -54,7 +54,7 @@ async fn can_create_a_visit(app: Application) -> laravel::Result<()> {
     Ok(())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn creates_a_visit_with_the_given_ip_address(app: Application) -> laravel::Result<()> {
     let _ = &app;
     let post = post("Laravel").await?;
@@ -67,7 +67,7 @@ async fn creates_a_visit_with_the_given_ip_address(app: Application) -> laravel:
     Ok(())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn creates_a_visit_with_the_given_session_id(app: Application) -> laravel::Result<()> {
     let _ = &app;
     let post = post("Laravel").await?;
@@ -84,7 +84,7 @@ async fn creates_a_visit_with_the_given_session_id(app: Application) -> laravel:
     Ok(())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn creates_a_visit_with_custom_data(app: Application) -> laravel::Result<()> {
     let _ = &app;
     let post = post("Laravel").await?;
@@ -99,7 +99,7 @@ async fn creates_a_visit_with_custom_data(app: Application) -> laravel::Result<(
     Ok(())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn creates_a_visit_with_nested_custom_data(app: Application) -> laravel::Result<()> {
     let _ = &app;
     let post = post("Laravel").await?;
@@ -113,7 +113,7 @@ async fn creates_a_visit_with_nested_custom_data(app: Application) -> laravel::R
     Ok(())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn fails_when_creating_a_visit_with_empty_data(app: Application) -> laravel::Result<()> {
     let _ = &app;
     let post = post("Laravel").await?;
@@ -129,7 +129,7 @@ async fn fails_when_creating_a_visit_with_empty_data(app: Application) -> larave
     Ok(())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn creates_a_visit_with_a_given_user(app: Application) -> laravel::Result<()> {
     let _ = &app;
     let user = user("Oussama").await?;
@@ -143,7 +143,7 @@ async fn creates_a_visit_with_a_given_user(app: Application) -> laravel::Result<
     Ok(())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn gets_the_associated_user_of_a_visit(app: Application) -> laravel::Result<()> {
     let _ = &app;
     let user = user("Oussama").await?;
@@ -168,7 +168,7 @@ async fn gets_the_associated_user_of_a_visit(app: Application) -> laravel::Resul
     Ok(())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn gets_the_visited_model_of_a_visit(app: Application) -> laravel::Result<()> {
     let _ = &app;
     let post = post("Laravel").await?;
@@ -185,7 +185,7 @@ async fn gets_the_visited_model_of_a_visit(app: Application) -> laravel::Result<
     Ok(())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn does_not_create_duplicate_visits_with_the_same_data(
     app: Application,
 ) -> laravel::Result<()> {
@@ -207,7 +207,7 @@ async fn does_not_create_duplicate_visits_with_the_same_data(
     Ok(())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn different_visitors_on_the_same_day_are_separate_visits(
     app: Application,
 ) -> laravel::Result<()> {
@@ -222,7 +222,7 @@ async fn different_visitors_on_the_same_day_are_separate_visits(
     Ok(())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn does_not_create_visits_within_the_same_time_frame(
     app: Application,
 ) -> laravel::Result<()> {
@@ -239,7 +239,7 @@ async fn does_not_create_visits_within_the_same_time_frame(
     Ok(())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn creates_visits_after_an_hourly_time_frame(app: Application) -> laravel::Result<()> {
     let post = post("Laravel").await?;
     app.freeze_time();
@@ -260,7 +260,7 @@ async fn creates_visits_after_an_hourly_time_frame(app: Application) -> laravel:
     Ok(())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn creates_visits_after_a_daily_time_frame(app: Application) -> laravel::Result<()> {
     let post = post("Laravel").await?;
     app.freeze_time();
@@ -273,7 +273,7 @@ async fn creates_visits_after_a_daily_time_frame(app: Application) -> laravel::R
     Ok(())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn creates_visits_after_a_weekly_time_frame(app: Application) -> laravel::Result<()> {
     let post = post("Laravel").await?;
     app.freeze_time();
@@ -290,7 +290,7 @@ async fn creates_visits_after_a_weekly_time_frame(app: Application) -> laravel::
     Ok(())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn creates_visits_after_a_monthly_time_frame(app: Application) -> laravel::Result<()> {
     let post = post("Laravel").await?;
     app.travel_to(at("2025-03-12T12:00:00Z"));
@@ -303,7 +303,7 @@ async fn creates_visits_after_a_monthly_time_frame(app: Application) -> laravel:
     Ok(())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn creates_visits_after_a_yearly_time_frame(app: Application) -> laravel::Result<()> {
     let post = post("Laravel").await?;
     app.travel_to(at("2025-03-12T12:00:00Z"));
@@ -320,7 +320,7 @@ async fn creates_visits_after_a_yearly_time_frame(app: Application) -> laravel::
     Ok(())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn creates_visits_after_a_custom_time_frame(app: Application) -> laravel::Result<()> {
     let post = post("Laravel").await?;
     app.travel_to(at("2025-03-12T12:00:00Z"));
@@ -343,7 +343,7 @@ async fn creates_visits_after_a_custom_time_frame(app: Application) -> laravel::
     Ok(())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn creates_visits_with_a_custom_time_frame_from_a_date_string(
     app: Application,
 ) -> laravel::Result<()> {
@@ -368,7 +368,7 @@ async fn creates_visits_with_a_custom_time_frame_from_a_date_string(
     Ok(())
 }
 
-#[laravel::test(app = crate::support::app)]
+#[laravel::test(app = common::create)]
 async fn does_not_create_visits_for_crawlers(app: Application) -> laravel::Result<()> {
     let _ = &app;
     let post = post("Laravel").await?;
@@ -388,7 +388,9 @@ async fn does_not_create_visits_for_crawlers(app: Application) -> laravel::Resul
 }
 
 fn keeps_crawlers() -> Application {
-    crate::support::configure(&[("LARAVISIT_IGNORE_CRAWLERS", "false")])
+    common::configure()
+        .with_envs([("LARAVISIT_IGNORE_CRAWLERS", "false")])
+        .create()
 }
 
 #[laravel::test(app = keeps_crawlers)]
@@ -405,7 +407,9 @@ async fn crawlers_are_recorded_when_the_config_allows_them(
 }
 
 fn hourly_by_default() -> Application {
-    crate::support::configure(&[("LARAVISIT_INTERVAL", "hourly")])
+    common::configure()
+        .with_envs([("LARAVISIT_INTERVAL", "hourly")])
+        .create()
 }
 
 #[laravel::test(app = hourly_by_default)]
@@ -419,4 +423,21 @@ async fn the_default_interval_comes_from_the_config(app: Application) -> laravel
 
     assert_eq!(post.visits().count().await?, 2);
     Ok(())
+}
+
+#[laravel::test]
+async fn an_unknown_interval_stops_the_application_from_booting() {
+    let error = common::configure()
+        .with_envs([("LARAVISIT_INTERVAL", "fortnightly")])
+        .create()
+        .boot()
+        .await
+        .expect_err("booting should fail")
+        .to_string();
+
+    assert!(
+        error
+            .contains("The interval `fortnightly` is not hourly, daily, weekly, monthly or yearly"),
+        "{error}"
+    );
 }

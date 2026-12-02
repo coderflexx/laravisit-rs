@@ -9,6 +9,10 @@ pub enum VisitError {
     #[error("The data argument must serialize to a JSON object")]
     InvalidData,
 
+    /// An interval name, such as `LARAVISIT_INTERVAL`, isn't one of the known intervals.
+    #[error("The interval `{0}` is not hourly, daily, weekly, monthly or yearly")]
+    UnknownInterval(String),
+
     /// A custom interval couldn't be read as a date or a time.
     #[error("The interval `{0}` is not a date or a timestamp")]
     InvalidInterval(String),
