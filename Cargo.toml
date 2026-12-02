@@ -1,0 +1,31 @@
+[package]
+name = "laravisit"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+description = "Track page views and visitors on Laravel Rust models, then rank them by popularity."
+license = "MIT"
+repository = "https://github.com/coderflexx/laravisit-rs"
+readme = "README.md"
+keywords = ["laravel", "visits", "analytics", "popularity", "model"]
+categories = ["web-programming", "database"]
+include = ["src/**", "database/migrations/**", "build.rs", "Cargo.toml", "README.md", "LICENSE.md"]
+
+[dependencies]
+laravel-rust = { version = "0.1.4", default-features = false, features = ["database"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+
+[features]
+# `laravel-rust` needs a database driver to compile its `db` module. Cargo merges in the
+# application's own driver feature, so an application that doesn't use SQLite can turn the
+# default off and pick its driver here or on `laravel-rust`.
+default = ["sqlite"]
+sqlite = ["laravel-rust/database-sqlite"]
+postgres = ["laravel-rust/database-postgres"]
+mysql = ["laravel-rust/database-mysql"]
+
+[dev-dependencies]
+laravel-rust = { version = "0.1.4", default-features = false, features = ["database-sqlite"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
