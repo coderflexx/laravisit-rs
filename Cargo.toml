@@ -9,7 +9,7 @@ repository = "https://github.com/coderflexx/laravisit-rs"
 readme = "README.md"
 keywords = ["laravel", "visits", "analytics", "popularity", "model"]
 categories = ["web-programming", "database"]
-include = ["src/**", "database/migrations/**", "build.rs", "Cargo.toml", "README.md", "LICENSE.md"]
+include = ["src/**", "database/migrations/**", "build.rs", "Cargo.toml", "README.md", "LICENSE.md", "CHANGELOG.md"]
 
 [dependencies]
 futures-util = { version = "0.3", default-features = false, features = ["std"] }

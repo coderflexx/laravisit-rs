@@ -4,11 +4,13 @@ Laravisit tracks page views and visitors on your [Laravel Rust](https://laravel.
 
 ## Installation
 
-Add the crate to your application:
+Add the crate to your application from its GitHub release:
 
 ```bash
-cargo add laravisit
+cargo add laravisit --git https://github.com/coderflexx/laravisit-rs --tag v0.1.0
 ```
+
+The repository is private for now, so Cargo needs your GitHub access to fetch it. Run `gh auth setup-git` once, then set `net.git-fetch-with-cli = true` in `~/.cargo/config.toml` so Cargo uses those credentials.
 
 The crate turns on Laravel Rust's SQLite driver by default, because the framework's database layer needs a driver to compile. On PostgreSQL or MySQL, pick that driver instead:
 
